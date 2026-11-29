@@ -1,0 +1,13 @@
+{
+  "name": "one-time-pdf-share",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Share a PDF through a link that can be printed once and expires after 2 minutes.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

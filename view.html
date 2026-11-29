@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Print</title>
+<style>
+  :root{--bg:#fff;--fg:#111;--muted:#666;--btn:#111;--btn-fg:#fff}
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#111;--fg:#eee;--muted:#999;--btn:#eee;--btn-fg:#111}
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{display:grid;gap:12px;justify-items:center;text-align:center;padding:16px}
+  h1{font-size:22px;margin:0}
+  button{font:inherit;font-size:18px;padding:14px 44px;border-radius:6px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-fg);cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  p{margin:0;min-height:1.5em;color:var(--muted);font-size:14px}
+
+  /* The rendered pages stay hidden on screen. They are only shown while the
+     Print button's own print job runs, so Ctrl+P on this page prints nothing. */
+  #sheet{display:none}
+  @media print{
+    body.printing{display:block;min-height:0;background:#fff}
+    body.printing main{display:none}
+    body.printing #sheet{display:block}
+    .pg{overflow:hidden;break-after:page;page-break-after:always}
+    .pg:last-child{break-after:auto;page-break-after:auto}
+    .pg img{display:block;width:100%;height:auto}
+  }
+</style>
+</head>
+<body>
+<main>
+  <button id="print" disabled>Preparing…</button>
+  <p id="msg" role="status"></p>
+</main>
+<div id="sheet"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script>
+(() => {
+  const CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
+  const id = location.pathname.split('/').pop();
+  const btn = document.getElementById('print');
+  const msg = document.getElementById('msg');
+  const sheet = document.getElementById('sheet');
+  let urls = [];
+  let timer;
+  let dead = false;
+  let printing = false;
+
+  // Wipe everything from the page and show the expired message.
+  function expire() {
+    dead = true;
+    clearTimeout(timer);
+    urls.forEach((u) => URL.revokeObjectURL(u));
+    urls = [];
+    sheet.innerHTML = '';
+    document.body.classList.remove('printing');
+    document.querySelector('main').innerHTML = '<h1>Access Expired</h1>';
+    document.title = 'Access Expired';
+  }
+
+  // Download the PDF and turn each page into an image used only for printing.
+  async function prepare() {
+    const res = await fetch('/api/f/' + id, { headers: { 'X-Viewer': '1' }, cache: 'no-store' });
+    if (!res.ok) return expire();
+
+    // Expire this page at the same moment as the server does.
+    timer = setTimeout(() => { if (!printing) expire(); }, Number(res.headers.get('X-Expires-In')) || 0);
+
+    const data = new Uint8Array(await res.arrayBuffer());
+    pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + 'build/pdf.worker.min.js';
+    const pdf = await pdfjsLib.getDocument({
+      data,
+      cMapUrl: CDN + 'cmaps/',
+      cMapPacked: true,
+      standardFontDataUrl: CDN + 'standard_fonts/',
+    }).promise;
+
+    for (let n = 1; n <= pdf.numPages; n++) {
+      if (dead) return;
+      btn.textContent = 'Preparing… ' + n + '/' + pdf.numPages;
+
+      const page = await pdf.getPage(n);
+      const base = page.getViewport({ scale: 1 });                  // size in points
+      const scale = Math.min(2.5, 3000 / Math.max(base.width, base.height));
+      const vp = page.getViewport({ scale });
+
+      if (n === 1) {                                                // paper size = first page
+        const style = document.createElement('style');
+        style.textContent =
+          '@page{size:' + base.width + 'pt ' + base.height + 'pt;margin:0}' +
+          '.pg{width:' + base.width + 'pt;height:' + (base.height - 1) + 'pt}';
+        document.head.appendChild(style);
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.ceil(vp.width);
+      canvas.height = Math.ceil(vp.height);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+      const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.92));
+      canvas.width = canvas.height = 0;
+      if (!blob) throw new Error('render failed');
+
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      if (dead) { URL.revokeObjectURL(url); return; }
+
+      urls.push(url);
+      const box = document.createElement('div');
+      box.className = 'pg';
+      box.appendChild(img);
+      sheet.appendChild(box);
+      page.cleanup();
+    }
+
+    if (dead) return;
+    btn.textContent = 'Print';
+    btn.disabled = false;
+  }
+
+  btn.onclick = async () => {
+    btn.disabled = true;
+    msg.textContent = '';
+
+    // Tell the server first. Only one request can ever succeed per link.
+    let res;
+    try {
+      res = await fetch('/api/use/' + id, { method: 'POST', cache: 'no-store' });
+    } catch {
+      btn.disabled = false;
+      msg.textContent = 'Network error. Try again.';
+      return;
+    }
+    if (!res.ok) return expire();
+
+    printing = true;
+    document.body.classList.add('printing');
+    window.addEventListener('afterprint', () => { printing = false; expire(); }, { once: true });
+    setTimeout(() => window.print(), 50);
+  };
+
+  prepare().catch(() => {
+    if (!dead) msg.textContent = 'Could not load this file.';
+  });
+})();
+</script>
+</body>
+</html>

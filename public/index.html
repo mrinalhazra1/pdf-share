@@ -15,18 +15,20 @@ body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:
 @keyframes drift{to{transform:translate3d(8vmax,6vmax,0) scale(1.18)}}
 .card{width:min(100%,440px);padding:clamp(20px,5vw,32px);border-radius:28px;border:1px solid #ffffff4d;background:linear-gradient(150deg,#ffffff38,#ffffff12),#0c103866;-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:0 30px 70px -20px #060828a6,inset 0 1px 0 #ffffff40;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}}
-.view{display:grid;gap:16px;animation:fade .5s ease both}
+.view{display:grid;gap:14px;animation:fade .5s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}}
 h1{margin:0;font-size:clamp(24px,6vw,29px);line-height:1.15;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#c7d2fe 55%,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
 h2{margin:0;font-size:20px;text-align:center}
 .sub{margin:4px 0 0;color:#ffffffc7;font-size:15px}
 .msg{min-height:1.4em;margin:0;text-align:center;font-size:14px;color:#ffffffc7}.msg.err{color:#fecaca}
-.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:15px 20px;font:inherit;font-weight:650;font-size:17px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0891b2,#4f46e5 52%,#7c3aed) 0 0/200% 100%;box-shadow:0 12px 28px -10px #6366f1cc;transition:transform .2s,box-shadow .25s,background-position .5s}
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:14px 18px;font:inherit;font-weight:650;font-size:16px;color:#fff;cursor:pointer;text-decoration:none;background:linear-gradient(135deg,#0891b2,#4f46e5 52%,#7c3aed) 0 0/200% 100%;box-shadow:0 12px 28px -10px #6366f1cc;transition:transform .2s,box-shadow .25s,background-position .5s}
 .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 30%,#ffffff59 50%,#0000 70%);transform:translateX(-120%);transition:transform .7s}
-.btn svg{width:22px;height:22px;flex:none}
+.btn svg{width:20px;height:20px;flex:none}
 @media(hover:hover){.btn:hover:not(:disabled){background-position:100% 0;transform:translateY(-2px);box-shadow:0 18px 34px -10px #7c3aedd9}.btn:hover::after{transform:translateX(120%)}}
 .btn:active:not(:disabled){transform:scale(.97)}.btn:disabled{opacity:.55;cursor:not-allowed}
 .btn.ghost{background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff4d}
+.btn.wa{background:linear-gradient(135deg,#059669,#10b981 55%,#0d9488) 0 0/200% 100%;box-shadow:0 12px 26px -10px #10b981b3}
+@media(hover:hover){.btn.wa:hover:not(:disabled){box-shadow:0 18px 34px -10px #10b981cc}}
 :focus-visible{outline:3px solid #a5f3fc;outline-offset:3px}
 .head{display:flex;align-items:center;gap:14px}
 .logo{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#0891b2,#4f46e5 52%,#7c3aed);box-shadow:0 10px 24px -8px #6366f1e6,inset 0 1px 0 #ffffff66;animation:float 4s ease-in-out infinite}
@@ -43,29 +45,56 @@ h2{margin:0;font-size:20px;text-align:center}
 .clock .x{position:absolute;right:-4px;bottom:-2px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f472b6,#fb923c);box-shadow:0 8px 18px -6px #f472b6e6;animation:pop .6s cubic-bezier(.2,1.6,.4,1) .3s both}
 .clock .x svg{width:18px;height:18px;stroke-width:3}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-.drop{display:grid;place-items:center;min-height:170px;padding:20px 14px;text-align:center;border-radius:22px;cursor:pointer;border:2px dashed #ffffff6b;background:#ffffff12;transition:.25s}
+.drop{display:grid;place-items:center;min-height:152px;padding:16px 14px;text-align:center;border-radius:22px;cursor:pointer;border:2px dashed #ffffff6b;background:#ffffff12;transition:.25s}
 .drop:hover,.drop.over{border-color:#67e8f9;background:#67e8f924}.drop.over{transform:scale(1.02)}.drop.over *{pointer-events:none}
-.drop.has{border-style:solid;border-color:#67e8f9b3}
+.drop.has{border-style:solid;border-color:#67e8f9b3;place-items:stretch}
 .empty{display:grid;justify-items:center;gap:6px}
-.up{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#0891b2,#4f46e5 52%,#7c3aed);box-shadow:0 10px 26px -8px #6366f1e6}
-.up svg{width:30px;height:30px}.arrow{animation:bob 1.5s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
-.hint{font-size:14px;color:#ffffffb3}
+.up{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#0891b2,#4f46e5 52%,#7c3aed);box-shadow:0 10px 26px -8px #6366f1e6}
+.up svg{width:28px;height:28px}.arrow{animation:bob 1.5s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.hint{font-size:13.5px;color:#ffffffb3}
 .link{font:inherit;color:#a5f3fc;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
-.file{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
-.file>svg{width:42px;height:42px;flex:none}.file div{flex:1;min-width:0;display:grid}
-.file b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file small{color:#ffffffb3}
-.rm{flex:none;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:#ffffff26;color:#fff;cursor:pointer}.rm svg{width:16px;height:16px}
+.files-wrap{display:grid;gap:10px;width:100%}
+.files-list{display:grid;gap:8px;max-height:142px;overflow-y:auto;padding-right:2px}
+.files-list::-webkit-scrollbar{width:5px}.files-list::-webkit-scrollbar-thumb{background:#ffffff40;border-radius:9px}
+.file{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:6px 8px;border-radius:14px;background:#ffffff14}
+.file>svg{width:34px;height:34px;flex:none}.file div{flex:1;min-width:0;display:grid}
+.file b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file small{font-size:12px;color:#ffffffb3}
+.files-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:#ffffffc7;padding:0 2px}
+.files-bar .acts{display:flex;gap:12px}
+.rm{flex:none;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:#ffffff26;color:#fff;cursor:pointer;transition:.2s}.rm:hover{background:#ffffff40}.rm svg{width:14px;height:14px}
+.box{display:grid;gap:8px;padding:11px 12px;border-radius:16px;border:1px solid #ffffff38;background:#ffffff12}
+.box-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:#ffffffde}
+.box-head small{font-weight:400;color:#ffffffa8}
+.pills{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pill{border:1px solid #ffffff38;border-radius:11px;padding:7px 4px;background:#ffffff14;color:#ffffffd9;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:.2s}
+.pill:hover{background:#ffffff24;border-color:#ffffff66}
+.pill.on{border-color:#67e8f9;color:#fff;background:linear-gradient(135deg,#0891b2,#4f46e5 55%,#7c3aed);box-shadow:0 6px 16px -6px #6366f1d9}
+.wm-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.wm-toggle span{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;color:#ffffffe6}
+.wm-toggle svg{width:17px;height:17px;color:#a5f3fc}
+.sw{position:relative;width:40px;height:22px;border-radius:99px;background:#ffffff2b;border:1px solid #ffffff40;transition:.25s;flex:none}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .25s}
+.wm-toggle[aria-expanded="true"] .sw{background:linear-gradient(135deg,#0891b2,#6366f1);border-color:#67e8f9}
+.wm-toggle[aria-expanded="true"] .sw::after{transform:translateX(18px)}
+.wm-body{display:grid;gap:10px;padding-top:4px;animation:fade .25s ease both}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #ffffff38;border-radius:99px;padding:5px 10px;background:#ffffff14;color:#ffffffd9;font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:.2s}
+.chip:hover{background:#ffffff26}
+.chip.on{border-color:#67e8f9;color:#fff;background:#0891b280}
+.wm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#ffffffc7}
+.wm-row input[type=range]{flex:1;accent-color:#67e8f9;cursor:pointer}
 .field{display:flex;align-items:center;border-radius:16px;border:1px solid #ffffff4d;background:#ffffff1a;transition:.25s}
 .field:focus-within{border-color:#67e8f9;box-shadow:0 0 0 4px #67e8f938}
 .field>svg{flex:none;width:20px;height:20px;margin:0 6px 0 14px;color:#ffffffc7}
-.field input{flex:1;min-width:0;border:0;background:none;color:#fff;font:inherit;padding:14px 4px;outline:0}
+.field input{flex:1;min-width:0;border:0;background:none;color:#fff;font:inherit;padding:12px 10px 12px 4px;outline:0}
+.field.sm input{padding:9px 10px 9px 4px;font-size:14px}
 .field input::placeholder{color:#ffffff99}.field input::-ms-reveal{display:none}
 .field input:-webkit-autofill{-webkit-text-fill-color:#fff;transition:background-color 9999s}
-#link{font:14px ui-monospace,SFMono-Regular,Consolas,monospace}
-.eye{flex:none;display:grid;place-items:center;width:46px;height:46px;border:0;background:none;color:#ffffffc7;cursor:pointer}.eye svg{width:20px;height:20px}
+#link{font:13.5px ui-monospace,SFMono-Regular,Consolas,monospace}
+.eye{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:#ffffffc7;cursor:pointer}.eye svg{width:20px;height:20px}
 .off,.vis .on{display:none}.vis .off{display:block}
 .sh{transform-origin:17px 11px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.vis .sh{transform:rotate(-26deg)}
-.perks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.perks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 0;padding:0;list-style:none}
 .perks li{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:#ffffff1a;font-size:13px;color:#ffffffd9}
 .perks svg{width:15px;height:15px}.perks .sh{animation:lift 3s ease-in-out infinite}@keyframes lift{50%{transform:rotate(-26deg)}}
 .hd{transform-origin:12px 12px;animation:spin 6s linear infinite}
@@ -80,7 +109,7 @@ h2{margin:0;font-size:20px;text-align:center}
 .ind i{width:40%;animation:slide 1.2s ease-in-out infinite}@keyframes slide{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
 .dots i{display:inline-block;width:4px;height:4px;margin-left:3px;border-radius:50%;background:currentColor;animation:blink 1.2s infinite}
 .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes blink{50%{opacity:.2}}
-.okb{position:relative;width:84px;height:84px;margin:0 auto;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+.okb{position:relative;width:76px;height:76px;margin:0 auto;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
 .okb svg{width:100%;height:100%;fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .okb circle{stroke:#5eead4;stroke-dasharray:151;stroke-dashoffset:151;transform:rotate(-90deg);transform-origin:26px 26px;animation:draw .7s ease .1s forwards}
 .okb path,.i-ck path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .45s ease .6s forwards}
@@ -93,20 +122,64 @@ h2{margin:0;font-size:20px;text-align:center}
 .i-ck{display:none}.i-ck path{stroke-dasharray:24;stroke-dashoffset:24;animation-delay:0s;animation-duration:.35s}
 .btn.ok{background:linear-gradient(135deg,#059669,#0891b2);animation:tap .35s}.ok .i-cp{display:none}.ok .i-ck{display:block}
 @keyframes tap{50%{transform:scale(1.04)}}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:360px){.actions{grid-template-columns:1fr}}
+.qr-wrap{display:grid;justify-items:center;gap:8px;padding:12px;border-radius:18px;background:#ffffff14;border:1px solid #ffffff33}
+.qr-box{display:grid;place-items:center;padding:10px;border-radius:14px;background:#fff;box-shadow:0 12px 26px -10px #060828b3}
+.qr-box svg{display:block;width:144px;height:144px}
+.qr-wrap span{font-size:12.5px;color:#ffffffc7;text-align:center}
 .ex{display:grid;gap:8px;text-align:center;font-size:14px;color:#ffffffc7}.ex p{margin:0}.low .bar i{background:linear-gradient(90deg,#f472b6,#fb923c)}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#c084fc"/></linearGradient><symbol id="pdf" viewBox="0 0 48 48"><path d="M11 3h19l11 11v29a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="#fff"/><path d="M30 3v9a2 2 0 0 0 2 2h9z" fill="#c7d2fe"/><rect x="5" y="24" width="30" height="13" rx="3.5" fill="#6366f1"/><text x="20" y="34" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-size="10" font-weight="800" fill="#fff">PDF</text></symbol></defs></svg>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <main class="card">
-<header class="head"><div class="logo"><svg><use href="#pdf"/></svg></div><div><h1>Share a PDF</h1><p class="sub">Drop a file, get a one-time print link.</p></div></header>
-<div id="shk" style="margin-top:20px">
+<header class="head"><div class="logo"><svg><use href="#pdf"/></svg></div><div><h1>Share a PDF</h1><p class="sub">Drop files, get a one-time print link.</p></div></header>
+<div id="shk" style="margin-top:18px">
 
 <section id="vForm" class="view">
 <div id="drop" class="drop">
-<div id="emp" class="empty"><div class="up"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><g class="arrow"><path d="M17 8l-5-5-5 5M12 3v12"/></g></svg></div><strong>Drop your PDF here</strong><span class="hint">or <button type="button" id="br" class="link">browse files</button> · max <span id="mx"></span> MB</span></div>
-<div id="fl" class="file" hidden><svg viewBox="0 0 48 48"><use href="#pdf"/></svg><div><b id="fn"></b><small id="fs"></small></div><button type="button" id="rm" class="rm" aria-label="Remove file"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+<div id="emp" class="empty"><div class="up"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><g class="arrow"><path d="M17 8l-5-5-5 5M12 3v12"/></g></svg></div><strong>Drop your PDF(s) here</strong><span class="hint">or <button type="button" id="br" class="link">browse files</button> · max <span id="mx"></span> MB total</span></div>
+<div id="fl" class="files-wrap" hidden>
+<div id="flist" class="files-list"></div>
+<div class="files-bar"><span id="fsum"></span><span class="acts"><button type="button" id="addMore" class="link">+ Add PDF</button><button type="button" id="clrAll" class="link">Clear</button></span></div>
 </div>
-<input id="file" type="file" accept="application/pdf,.pdf" hidden>
+</div>
+<input id="file" type="file" accept="application/pdf,.pdf" multiple hidden>
+
+<div class="box">
+<div class="box-head"><span>Link expiry</span><small id="expDesc">2 minutes</small></div>
+<div class="pills" role="radiogroup" aria-label="Link expiry">
+<button type="button" class="pill" data-exp="30" role="radio" aria-checked="false">30s</button>
+<button type="button" class="pill" data-exp="60" role="radio" aria-checked="false">1m</button>
+<button type="button" class="pill on" data-exp="120" role="radio" aria-checked="true">2m</button>
+<button type="button" class="pill" data-exp="300" role="radio" aria-checked="false">5m</button>
+<button type="button" class="pill" data-exp="600" role="radio" aria-checked="false">10m</button>
+</div>
+</div>
+
+<div class="box">
+<button type="button" id="wmToggle" class="wm-toggle" aria-expanded="false" aria-controls="wmPanel">
+<span><svg class="ic" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Custom print watermark</span>
+<span class="sw" aria-hidden="true"></span>
+</button>
+<div id="wmPanel" class="wm-body" hidden>
+<div class="field sm"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg><input id="wmText" type="text" maxlength="80" placeholder="Shop / recipient name or note" aria-label="Watermark text"></div>
+<div class="chips" aria-label="Watermark content options">
+<button type="button" class="chip on" id="wmConf" aria-pressed="true">CONFIDENTIAL</button>
+<button type="button" class="chip on" id="wmDate" aria-pressed="true">Date</button>
+<button type="button" class="chip on" id="wmTime" aria-pressed="true">Time</button>
+</div>
+<div class="chips" id="wmPosGroup" aria-label="Watermark position">
+<button type="button" class="chip on" data-pos="diagonal" aria-pressed="true">Diagonal</button>
+<button type="button" class="chip" data-pos="tiled" aria-pressed="false">Tiled</button>
+<button type="button" class="chip" data-pos="top" aria-pressed="false">Top</button>
+<button type="button" class="chip" data-pos="center" aria-pressed="false">Center</button>
+<button type="button" class="chip" data-pos="bottom" aria-pressed="false">Bottom</button>
+</div>
+<div class="wm-row"><span>Opacity</span><input id="wmOpacity" type="range" min="10" max="70" step="5" value="25" aria-label="Watermark opacity"><b id="wmOpVal">25%</b></div>
+</div>
+</div>
+
 <div id="pw" class="field" hidden><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path class="sh" d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><input id="pass" type="password" placeholder="Passcode" aria-label="Passcode" autocomplete="off"><button type="button" id="eye" class="eye" aria-label="Show passcode"><svg class="ic on" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ic off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M1 1l22 22"/></svg></button></div>
 <button class="btn" id="go"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Create link</button>
 <p id="msg" class="msg" role="alert"></p>
@@ -114,7 +187,7 @@ h2{margin:0;font-size:20px;text-align:center}
 
 <section id="vLoad" class="view load" hidden>
 <div class="spin"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44"/></svg><svg class="doc" viewBox="0 0 48 48"><use href="#pdf"/></svg></div>
-<h2>Uploading your PDF</h2>
+<h2 id="loadTitle">Uploading your PDF</h2>
 <p class="sub" style="margin:0">Creating your secure link<span class="dots"><i></i><i></i><i></i></span></p>
 <div class="bar ind"><i></i></div>
 </section>
@@ -124,7 +197,14 @@ h2{margin:0;font-size:20px;text-align:center}
 <div class="okb"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg><i style="--a:0deg"></i><i style="--a:45deg"></i><i style="--a:90deg"></i><i style="--a:135deg"></i><i style="--a:180deg"></i><i style="--a:225deg"></i><i style="--a:270deg"></i><i style="--a:315deg"></i></div>
 <h2>Your link is ready</h2>
 <div class="field"><svg class="ic" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><input id="link" readonly aria-label="Share link"></div>
+<div class="actions">
 <button class="btn" id="copy"><svg class="ic i-cp" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ic i-ck" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span id="ct">Copy link</span></button>
+<a class="btn wa" id="waBtn" target="_blank" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>WhatsApp</a>
+</div>
+<div class="qr-wrap">
+<div id="qrBox" class="qr-box" aria-label="QR code for share link"></div>
+<span>Scan QR code to open &amp; print directly</span>
+</div>
 <div id="ex" class="ex"><div class="bar"><i id="bar"></i></div><p>Expires in <b id="left">2:00</b></p></div>
 </div>
 <div id="dead" class="view gone" hidden><div class="clock"><svg viewBox="0 0 96 96" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><circle cx="48" cy="48" r="38"/><path class="hm" d="M48 24v24"/><path class="hh" d="M48 48l13 8"/></svg><span class="x"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div>
@@ -137,96 +217,467 @@ h2{margin:0;font-size:20px;text-align:center}
 <ul class="perks"><li><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path class="sh" d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Private</li><li><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect class="paper" x="6" y="14" width="12" height="8"/></svg>Prints once</li><li><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path class="hd" d="M12 6v6l4 2"/></svg>Auto-expires</li></ul>
 </main>
 <script>
-const NEED_PASS = {{NEED_PASS}};
-const MAX_MB = {{MAX_MB}};
-const $ = (i) => document.getElementById(i);
-const show = (v) => ['vForm', 'vLoad', 'vDone'].forEach((x) => { $(x).hidden = x !== v; });
-let chosen = null, tick, copyT;
+(() => {
+  const NEED_PASS = {{NEED_PASS}};
+  const MAX_MB = {{MAX_MB}};
+  const MAX_FILES = {{MAX_FILES}};
+  const EXP_LABELS = { 30: '30 seconds', 60: '1 minute', 120: '2 minutes', 300: '5 minutes', 600: '10 minutes' };
+  const $ = (i) => document.getElementById(i);
+  const show = (v) => ['vForm', 'vLoad', 'vDone'].forEach((x) => { $(x).hidden = x !== v; });
 
-$('mx').textContent = MAX_MB;
-$('pw').hidden = !NEED_PASS;
+  let chosen = [], tick, copyT;
+  let expirySeconds = 120;
+  let wmEnabled = false, wmConf = true, wmDate = true, wmTime = true, wmPos = 'diagonal';
 
-function say(t, err) { $('msg').textContent = t; $('msg').className = 'msg' + (err ? ' err' : ''); }
-function fail(t) {
-  say(t, true);
-  const s = $('shk'); s.classList.remove('sk'); void s.offsetWidth; s.classList.add('sk');
-}
-const fmt = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+  $('mx').textContent = MAX_MB;
+  $('pw').hidden = !NEED_PASS;
 
-function setFile(f) {
-  if (!f) return;
-  if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return fail('Please choose a PDF file.');
-  if (f.size > MAX_MB * 1048576) return fail('The PDF must be under ' + MAX_MB + ' MB.');
-  chosen = f; say('');
-  $('fn').textContent = f.name; $('fs').textContent = fmt(f.size);
-  $('emp').hidden = true; $('fl').hidden = false; $('drop').classList.add('has');
-}
-function clearFile() {
-  chosen = null; $('file').value = '';
-  $('emp').hidden = false; $('fl').hidden = true; $('drop').classList.remove('has');
-}
-
-const drop = $('drop');
-['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
-['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', (e) => setFile(e.dataTransfer.files[0]));
-drop.addEventListener('click', (e) => { if (!e.target.closest('button')) $('file').click(); });
-window.addEventListener('dragover', (e) => e.preventDefault());
-window.addEventListener('drop', (e) => e.preventDefault());
-$('br').onclick = () => $('file').click();
-$('file').onchange = () => setFile($('file').files[0]);
-$('rm').onclick = clearFile;
-
-$('eye').onclick = () => {
-  const p = $('pass'), vis = p.type === 'password';
-  p.type = vis ? 'text' : 'password';
-  $('pw').classList.toggle('vis', vis);
-  $('eye').setAttribute('aria-label', vis ? 'Hide passcode' : 'Show passcode');
-};
-$('pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
-
-$('go').onclick = async () => {
-  clearInterval(tick);
-  if (!chosen) return fail('Choose a PDF first.');
-  if (NEED_PASS && !$('pass').value) return fail('Enter your passcode.');
-  say(''); show('vLoad');
-  try {
-    const headers = { 'Content-Type': 'application/pdf' };
-    if (NEED_PASS) headers['X-Passcode'] = $('pass').value;
-    const res = await fetch('/api/upload', { method: 'POST', headers, body: chosen, cache: 'no-store' });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Upload failed.');
-    done(data);
-  } catch (err) {
-    show('vForm');
-    fail(err.message === 'Failed to fetch' ? 'Network error. Try again.' : (err.message || 'Upload failed.'));
+  function say(t, err) { $('msg').textContent = t; $('msg').className = 'msg' + (err ? ' err' : ''); }
+  function fail(t) {
+    say(t, true);
+    const s = $('shk'); s.classList.remove('sk'); void s.offsetWidth; s.classList.add('sk');
   }
-};
+  const fmt = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
 
-function done(d) {
-  $('link').value = location.origin + '/v/' + d.id;
-  $('live').hidden = false; $('dead').hidden = true; $('ex').classList.remove('low');
-  resetCopy(); show('vDone');
-  const total = d.expiresIn * 1000, end = Date.now() + total;
-  const paint = () => {
-    const r = Math.max(0, end - Date.now()), s = Math.ceil(r / 1000);
-    $('bar').style.transform = 'scaleX(' + (r / total) + ')';
-    $('left').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-    $('ex').classList.toggle('low', r < 20000);
-    if (!r) { clearInterval(tick); $('live').hidden = true; $('dead').hidden = false; $('dead').querySelector('h1').textContent = 'Link expired'; }
+  function renderFiles() {
+    const flist = $('flist');
+    flist.innerHTML = '';
+    if (!chosen.length) {
+      $('emp').hidden = false; $('fl').hidden = true; $('drop').classList.remove('has');
+      return;
+    }
+    let total = 0;
+    chosen.forEach((f, idx) => {
+      total += f.size;
+      const row = document.createElement('div');
+      row.className = 'file';
+      row.innerHTML = '<svg viewBox="0 0 48 48"><use href="#pdf"/></svg><div><b></b><small></small></div><button type="button" class="rm" aria-label="Remove file"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+      row.querySelector('b').textContent = f.name;
+      row.querySelector('small').textContent = fmt(f.size);
+      row.querySelector('button').onclick = (e) => {
+        e.stopPropagation();
+        chosen.splice(idx, 1);
+        renderFiles();
+        say('');
+      };
+      flist.appendChild(row);
+    });
+    $('fsum').textContent = chosen.length + (chosen.length === 1 ? ' PDF · ' : ' PDFs · ') + fmt(total) + ' total';
+    $('emp').hidden = true; $('fl').hidden = false; $('drop').classList.add('has');
+  }
+
+  function addFiles(list) {
+    if (!list || !list.length) return;
+    const incoming = Array.from(list);
+    for (const f of incoming) {
+      if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) {
+        return fail('Please choose PDF files only.');
+      }
+    }
+    if (chosen.length + incoming.length > MAX_FILES) {
+      return fail('You can share up to ' + MAX_FILES + ' PDFs at once.');
+    }
+    const newTotal = chosen.reduce((s, f) => s + f.size, 0) + incoming.reduce((s, f) => s + f.size, 0);
+    if (newTotal > MAX_MB * 1048576) {
+      return fail('Total size must be under ' + MAX_MB + ' MB.');
+    }
+    chosen.push(...incoming);
+    say('');
+    renderFiles();
+  }
+
+  function clearFiles() {
+    chosen = [];
+    $('file').value = '';
+    renderFiles();
+  }
+
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
+  drop.addEventListener('click', (e) => { if (!e.target.closest('button')) $('file').click(); });
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('drop', (e) => e.preventDefault());
+  $('br').onclick = () => $('file').click();
+  $('addMore').onclick = (e) => { e.stopPropagation(); $('file').click(); };
+  $('clrAll').onclick = (e) => { e.stopPropagation(); clearFiles(); say(''); };
+  $('file').onchange = () => { addFiles($('file').files); $('file').value = ''; };
+
+  // Expiry selector
+  document.querySelectorAll('[data-exp]').forEach((btn) => {
+    btn.onclick = () => {
+      expirySeconds = Number(btn.dataset.exp);
+      document.querySelectorAll('[data-exp]').forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-checked', String(on));
+      });
+      $('expDesc').textContent = EXP_LABELS[expirySeconds] || (expirySeconds + 's');
+    };
+  });
+
+  // Watermark controls
+  $('wmToggle').onclick = () => {
+    wmEnabled = !wmEnabled;
+    $('wmToggle').setAttribute('aria-expanded', String(wmEnabled));
+    $('wmPanel').hidden = !wmEnabled;
   };
-  paint(); tick = setInterval(paint, 250);
-}
+  const bindChip = (el, getter, setter) => {
+    el.onclick = () => {
+      const next = !getter();
+      setter(next);
+      el.classList.toggle('on', next);
+      el.setAttribute('aria-pressed', String(next));
+    };
+  };
+  bindChip($('wmConf'), () => wmConf, (v) => { wmConf = v; });
+  bindChip($('wmDate'), () => wmDate, (v) => { wmDate = v; });
+  bindChip($('wmTime'), () => wmTime, (v) => { wmTime = v; });
+  document.querySelectorAll('[data-pos]').forEach((btn) => {
+    btn.onclick = () => {
+      wmPos = btn.dataset.pos;
+      document.querySelectorAll('[data-pos]').forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    };
+  });
+  $('wmOpacity').oninput = () => { $('wmOpVal').textContent = $('wmOpacity').value + '%'; };
 
-function resetCopy() { $('copy').classList.remove('ok'); $('ct').textContent = 'Copy link'; }
-$('copy').onclick = async () => {
-  const box = $('link'); box.select();
-  try { await navigator.clipboard.writeText(box.value); }
-  catch { try { document.execCommand('copy'); } catch {} }
-  const b = $('copy'); b.classList.remove('ok'); void b.offsetWidth; b.classList.add('ok');
-  $('ct').textContent = 'Copied!';
-  clearTimeout(copyT); copyT = setTimeout(resetCopy, 2000);
-};
-$('again').onclick = () => { clearInterval(tick); clearFile(); say(''); show('vForm'); };
+  // Passcode toggle
+  $('eye').onclick = () => {
+    const p = $('pass'), vis = p.type === 'password';
+    p.type = vis ? 'text' : 'password';
+    $('pw').classList.toggle('vis', vis);
+    $('eye').setAttribute('aria-label', vis ? 'Hide passcode' : 'Show passcode');
+  };
+  $('pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
+
+  // Pure JS ISO/IEC 18004 QR Code SVG Generator (Versions 1-10, Byte mode, ECC M)
+  function makeQrSvg(text) {
+    const VERS = [
+      null,
+      [21, 26, 10, 1, 16, 0, 0, []],
+      [25, 44, 16, 1, 28, 0, 0, [6, 18]],
+      [29, 70, 26, 1, 44, 0, 0, [6, 22]],
+      [33, 100, 18, 2, 32, 0, 0, [6, 26]],
+      [37, 134, 24, 2, 43, 0, 0, [6, 30]],
+      [41, 172, 16, 4, 27, 0, 0, [6, 34]],
+      [45, 196, 18, 4, 31, 0, 0, [6, 22, 38]],
+      [49, 242, 22, 2, 38, 2, 39, [6, 24, 42]],
+      [53, 292, 22, 3, 36, 2, 37, [6, 26, 46]],
+      [57, 346, 26, 4, 43, 1, 44, [6, 28, 50]],
+    ];
+    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+    for (let i = 0, x = 1; i < 255; i++) {
+      EXP[i] = x; EXP[i + 255] = x; LOG[x] = i;
+      x <<= 1; if (x & 256) x ^= 0x11d;
+    }
+    const gfMul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+    function rsGen(deg) {
+      let g = [1];
+      for (let i = 0; i < deg; i++) {
+        const next = new Array(g.length + 1).fill(0);
+        const root = EXP[i];
+        for (let j = 0; j < g.length; j++) {
+          next[j] ^= g[j];
+          next[j + 1] ^= gfMul(g[j], root);
+        }
+        g = next;
+      }
+      return g;
+    }
+    function rsEcc(data, ecLen) {
+      const gen = rsGen(ecLen);
+      const res = new Uint8Array(ecLen);
+      for (let i = 0; i < data.length; i++) {
+        const factor = data[i] ^ res[0];
+        res.copyWithin(0, 1);
+        res[ecLen - 1] = 0;
+        if (factor) for (let j = 0; j < ecLen; j++) res[j] ^= gfMul(gen[j + 1], factor);
+      }
+      return res;
+    }
+
+    const bytes = new TextEncoder().encode(text);
+    let ver = 0;
+    for (let v = 1; v <= 10; v++) {
+      const dataBytes = VERS[v][3] * VERS[v][4] + VERS[v][5] * VERS[v][6];
+      const hdrBits = v >= 10 ? 20 : 12;
+      if (bytes.length * 8 + hdrBits <= dataBytes * 8) { ver = v; break; }
+    }
+    if (!ver) return '';
+
+    const [N, , ecLen, g1B, g1D, g2B, g2D, align] = VERS[ver];
+    const totalData = g1B * g1D + g2B * g2D;
+
+    const bits = [];
+    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    pushBits(0b0100, 4); // Byte mode
+    pushBits(bytes.length, ver >= 10 ? 16 : 8);
+    for (const b of bytes) pushBits(b, 8);
+    const maxBits = totalData * 8;
+    pushBits(0, Math.min(4, maxBits - bits.length));
+    while (bits.length % 8) bits.push(0);
+    const padBytes = [0xec, 0x11];
+    for (let i = 0; bits.length < maxBits; i++) pushBits(padBytes[i & 1], 8);
+
+    const codewords = new Uint8Array(totalData);
+    for (let i = 0; i < totalData; i++) {
+      let v = 0;
+      for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b];
+      codewords[i] = v;
+    }
+
+    const blocks = [], eccs = [];
+    let pos = 0;
+    for (let i = 0; i < g1B; i++) {
+      const blk = codewords.subarray(pos, pos + g1D); pos += g1D;
+      blocks.push(blk); eccs.push(rsEcc(blk, ecLen));
+    }
+    for (let i = 0; i < g2B; i++) {
+      const blk = codewords.subarray(pos, pos + g2D); pos += g2D;
+      blocks.push(blk); eccs.push(rsEcc(blk, ecLen));
+    }
+
+    const stream = [];
+    const maxD = Math.max(g1D, g2D);
+    for (let i = 0; i < maxD; i++) for (const b of blocks) if (i < b.length) stream.push(b[i]);
+    for (let i = 0; i < ecLen; i++) for (const e of eccs) stream.push(e[i]);
+
+    const grid = Array.from({ length: N }, () => new Int8Array(N).fill(-1));
+    const func = Array.from({ length: N }, () => new Uint8Array(N));
+    const setFn = (r, c, v) => { grid[r][c] = v ? 1 : 0; func[r][c] = 1; };
+
+    const finder = (r0, c0) => {
+      for (let dr = -1; dr <= 7; dr++) {
+        for (let dc = -1; dc <= 7; dc++) {
+          const r = r0 + dr, c = c0 + dc;
+          if (r < 0 || r >= N || c < 0 || c >= N) continue;
+          const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
+            (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+          setFn(r, c, on ? 1 : 0);
+        }
+      }
+    };
+    finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+
+    for (const r of align) {
+      for (const c of align) {
+        if (func[r][c]) continue;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            setFn(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1 ? 1 : 0);
+          }
+        }
+      }
+    }
+
+    for (let i = 8; i < N - 8; i++) {
+      if (!func[6][i]) setFn(6, i, i % 2 === 0 ? 1 : 0);
+      if (!func[i][6]) setFn(i, 6, i % 2 === 0 ? 1 : 0);
+    }
+    setFn(N - 8, 8, 1);
+
+    // Reserve format areas
+    for (let i = 0; i < 9; i++) {
+      if (i !== 6) { func[8][i] = 1; func[i][8] = 1; }
+    }
+    for (let i = 0; i < 8; i++) { func[8][N - 1 - i] = 1; }
+    for (let i = 0; i < 7; i++) { func[N - 1 - i][8] = 1; }
+
+    if (ver >= 7) {
+      let rem = ver << 12;
+      for (let i = 17; i >= 12; i--) if ((rem >> i) & 1) rem ^= 0x1f25 << (i - 12);
+      const vb = (ver << 12) | rem;
+      for (let i = 0; i < 18; i++) {
+        const bit = (vb >> i) & 1;
+        setFn(Math.floor(i / 3), N - 11 + (i % 3), bit);
+        setFn(N - 11 + (i % 3), Math.floor(i / 3), bit);
+      }
+    }
+
+    let bitIdx = 0, up = true;
+    const totalStreamBits = stream.length * 8;
+    for (let right = N - 1; right > 0; right -= 2) {
+      if (right === 6) right--;
+      for (let step = 0; step < N; step++) {
+        const r = up ? N - 1 - step : step;
+        for (let k = 0; k < 2; k++) {
+          const c = right - k;
+          if (!func[r][c]) {
+            const bit = bitIdx < totalStreamBits ? (stream[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1 : 0;
+            grid[r][c] = bit;
+            bitIdx++;
+          }
+        }
+      }
+      up = !up;
+    }
+
+    const maskFn = [
+      (r, c) => (r + c) % 2 === 0,
+      (r) => r % 2 === 0,
+      (_, c) => c % 3 === 0,
+      (r, c) => (r + c) % 3 === 0,
+      (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+      (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+      (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+      (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0,
+    ];
+
+    const putFormat = (m, mask) => {
+      const data = mask & 7; // ECC M = 00
+      let rem = data << 10;
+      for (let i = 14; i >= 10; i--) if ((rem >> i) & 1) rem ^= 0x537 << (i - 10);
+      const fmt = ((data << 10) | rem) ^ 0x5412;
+      for (let i = 0; i < 6; i++) m[i][8] = (fmt >> i) & 1;
+      m[7][8] = (fmt >> 6) & 1;
+      m[8][8] = (fmt >> 7) & 1;
+      m[8][7] = (fmt >> 8) & 1;
+      for (let i = 9; i < 15; i++) m[8][14 - i] = (fmt >> i) & 1;
+      for (let i = 0; i < 8; i++) m[8][N - 1 - i] = (fmt >> i) & 1;
+      for (let i = 8; i < 15; i++) m[N - 15 + i][8] = (fmt >> i) & 1;
+    };
+
+    const penalty = (m) => {
+      let score = 0;
+      for (let r = 0; r < N; r++) {
+        let runR = 1, runC = 1;
+        for (let c = 1; c < N; c++) {
+          runR = m[r][c] === m[r][c - 1] ? runR + 1 : (runR >= 5 ? (score += runR - 2, 1) : 1);
+          runC = m[c][r] === m[c - 1][r] ? runC + 1 : (runC >= 5 ? (score += runC - 2, 1) : 1);
+        }
+        if (runR >= 5) score += runR - 2;
+        if (runC >= 5) score += runC - 2;
+      }
+      for (let r = 0; r < N - 1; r++) {
+        for (let c = 0; c < N - 1; c++) {
+          const v = m[r][c];
+          if (v === m[r][c + 1] && v === m[r + 1][c] && v === m[r + 1][c + 1]) score += 3;
+        }
+      }
+      const p1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], p2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c <= N - 11; c++) {
+          let mh1 = true, mh2 = true, mv1 = true, mv2 = true;
+          for (let k = 0; k < 11; k++) {
+            if (m[r][c + k] !== p1[k]) mh1 = false;
+            if (m[r][c + k] !== p2[k]) mh2 = false;
+            if (m[c + k][r] !== p1[k]) mv1 = false;
+            if (m[c + k][r] !== p2[k]) mv2 = false;
+          }
+          if (mh1 || mh2) score += 40;
+          if (mv1 || mv2) score += 40;
+        }
+      }
+      let dark = 0;
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) dark += m[r][c];
+      score += Math.floor(Math.abs(dark * 100 / (N * N) - 50) / 5) * 10;
+      return score;
+    };
+
+    let bestMask = 0, bestScore = Infinity, bestMat = null;
+    for (let m = 0; m < 8; m++) {
+      const mat = grid.map((row, r) => row.map((v, c) => (!func[r][c] && maskFn[m](r, c)) ? v ^ 1 : v));
+      putFormat(mat, m);
+      const sc = penalty(mat);
+      if (sc < bestScore) { bestScore = sc; bestMask = m; bestMat = mat; }
+    }
+
+    let d = '';
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (bestMat[r][c]) d += `M${c + 4},${r + 4}h1v1h-1z`;
+      }
+    }
+    const vb = N + 8;
+    return `<svg viewBox="0 0 ${vb} ${vb}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${vb}" height="${vb}" fill="#fff"/><path d="${d}" fill="#0b1030"/></svg>`;
+  }
+
+  $('go').onclick = async () => {
+    clearInterval(tick);
+    if (!chosen.length) return fail('Choose at least one PDF first.');
+    if (NEED_PASS && !$('pass').value) return fail('Enter your passcode.');
+    say('');
+    $('loadTitle').textContent = chosen.length > 1 ? 'Uploading ' + chosen.length + ' PDFs' : 'Uploading your PDF';
+    show('vLoad');
+
+    try {
+      const meta = {
+        expirySeconds,
+        files: chosen.map((f) => ({ name: f.name, size: f.size })),
+        watermark: wmEnabled ? {
+          enabled: true,
+          text: $('wmText').value.trim(),
+          confidential: wmConf,
+          includeDate: wmDate,
+          includeTime: wmTime,
+          opacity: Number($('wmOpacity').value) / 100,
+          position: wmPos,
+        } : { enabled: false },
+      };
+
+      const metaBytes = new TextEncoder().encode(JSON.stringify(meta));
+      const lenBuf = new Uint8Array(4);
+      new DataView(lenBuf.buffer).setUint32(0, metaBytes.length, false);
+      const bundle = new Blob([lenBuf, metaBytes, ...chosen], { type: 'application/x-pdf-bundle' });
+
+      const headers = { 'Content-Type': 'application/x-pdf-bundle' };
+      if (NEED_PASS) headers['X-Passcode'] = $('pass').value;
+
+      const res = await fetch('/api/upload', { method: 'POST', headers, body: bundle, cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Upload failed.');
+      done(data);
+    } catch (err) {
+      show('vForm');
+      fail(err.message === 'Failed to fetch' ? 'Network error. Try again.' : (err.message || 'Upload failed.'));
+    }
+  };
+
+  function done(d) {
+    const shareUrl = location.origin + '/v/' + d.id;
+    $('link').value = shareUrl;
+    $('qrBox').innerHTML = makeQrSvg(shareUrl);
+
+    const expText = EXP_LABELS[d.expiresIn] || (d.expiresIn + ' seconds');
+    const docLabel = d.fileCount > 1 ? d.fileCount + ' PDF documents' : 'a PDF document';
+    const waText = `Print link for ${docLabel} (one-time print, expires in ${expText}):\n${shareUrl}`;
+    $('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent(waText);
+
+    $('live').hidden = false; $('dead').hidden = true; $('ex').classList.remove('low');
+    resetCopy(); show('vDone');
+
+    const total = d.expiresIn * 1000, end = Date.now() + total;
+    const warnMs = Math.min(20000, Math.round(total * 0.3));
+    const paint = () => {
+      const r = Math.max(0, end - Date.now()), s = Math.ceil(r / 1000);
+      $('bar').style.transform = 'scaleX(' + (r / total) + ')';
+      $('left').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      $('ex').classList.toggle('low', r < warnMs);
+      if (!r) {
+        clearInterval(tick);
+        $('live').hidden = true;
+        $('dead').hidden = false;
+        $('dead').querySelector('h1').textContent = 'Link expired';
+      }
+    };
+    paint(); tick = setInterval(paint, 250);
+  }
+
+  function resetCopy() { $('copy').classList.remove('ok'); $('ct').textContent = 'Copy link'; }
+  $('copy').onclick = async () => {
+    const box = $('link'); box.select();
+    try { await navigator.clipboard.writeText(box.value); }
+    catch { try { document.execCommand('copy'); } catch {} }
+    const b = $('copy'); b.classList.remove('ok'); void b.offsetWidth; b.classList.add('ok');
+    $('ct').textContent = 'Copied!';
+    clearTimeout(copyT); copyT = setTimeout(resetCopy, 2000);
+  };
+  $('again').onclick = () => { clearInterval(tick); clearFiles(); $('qrBox').innerHTML = ''; say(''); show('vForm'); };
+})();
 </script>
 </body></html>

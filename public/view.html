@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#312e81">
 <title>Print</title>
 <style>*{box-sizing:border-box}html,body{margin:0}
-body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px;color:#fff;background:#0b1030;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px;color:#fff;background:#0b1030;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
 [hidden]{display:none!important}
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(125deg,#1e3a8a,#5b21b6,#0e7490,#3730a3);background-size:320% 320%;animation:flow 18s ease-in-out infinite}
 .bg i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;animation:drift 24s ease-in-out infinite alternate}
@@ -59,7 +59,7 @@ body.printing>*:not(#sheet){display:none!important}
 body.printing #sheet{display:block}
 .pg{overflow:hidden;break-after:page;page-break-after:always}
 .pg:last-child{break-after:auto;page-break-after:auto}
-.pg img{display:block;width:100%;height:auto}
+.pg img{display:block;width:100%;height:100%;object-fit:contain}
 }
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#818cf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs></svg>
@@ -85,108 +85,239 @@ body.printing #sheet{display:block}
   const $ = (i) => document.getElementById(i);
   const id = location.pathname.split('/').pop();
   const btn = $('print'), lbl = $('lbl'), msg = $('msg'), sheet = $('sheet'), tm = $('timer');
-  let urls = [], timer, ticker, dead = false, printing = false;
+  let urls = [], timer, ticker, dead = false, printing = false, sessionToken = null;
+  let pageStyleEl = null;
+  const pageSizes = new Map();
+
+  // Minor UX guards against accidental Ctrl+S / context-menu save on the viewer shell
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') e.preventDefault();
+  });
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // Wipe everything from the page and show the expired screen.
   function expire() {
     dead = true;
+    sessionToken = null;
     clearTimeout(timer); clearInterval(ticker);
-    urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
+    urls.forEach((u) => URL.revokeObjectURL(u));
+    urls = [];
     sheet.innerHTML = '';
+    if (pageStyleEl) { pageStyleEl.remove(); pageStyleEl = null; }
     document.body.classList.remove('printing');
     $('live').hidden = true; $('gone').hidden = false;
     document.title = 'Access Expired';
   }
 
-  // Expire this page at the same moment as the server, and draw the countdown ring.
-  function startTimer(left) {
-    const end = Date.now() + left, total = Math.max(120000, left);
+  function startTimer(left, totalTtl) {
+    const total = Math.max(1000, totalTtl || left || 120000);
+    const end = Date.now() + left;
+    const warnMs = Math.min(20000, Math.round(total * 0.3));
     timer = setTimeout(() => { if (!printing) expire(); }, left);
     const paint = () => {
       const r = Math.max(0, end - Date.now()), s = Math.ceil(r / 1000);
       $('rg').style.strokeDashoffset = (352 * (1 - r / total)).toFixed(1);
       $('tt').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-      tm.classList.toggle('low', r < 20000);
+      tm.classList.toggle('low', r < warnMs);
     };
     tm.hidden = false; paint(); ticker = setInterval(paint, 250);
   }
 
-  // Download the PDF and turn each page into an image used only for printing.
+  function buildWatermarkLabel(wm) {
+    if (!wm || !wm.enabled) return '';
+    const parts = [];
+    if (wm.text) parts.push(wm.text);
+    if (wm.confidential) parts.push('CONFIDENTIAL');
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const dateStr = `${y}-${m}-${d}`;
+    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    if (wm.includeDate && wm.includeTime) parts.push(dateStr + ' ' + timeStr);
+    else if (wm.includeDate) parts.push(dateStr);
+    else if (wm.includeTime) parts.push(timeStr);
+    return parts.join('  ·  ');
+  }
+
+  function drawWatermark(ctx, w, h, wm, label) {
+    if (!wm || !wm.enabled || !label) return;
+    ctx.save();
+    ctx.globalAlpha = wm.opacity || 0.25;
+    ctx.fillStyle = '#1e1b4b';
+    ctx.strokeStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const drawText = (x, y, size, maxW) => {
+      ctx.font = `700 ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+      ctx.lineWidth = Math.max(1, size * 0.06);
+      ctx.strokeText(label, x, y, maxW);
+      ctx.fillText(label, x, y, maxW);
+    };
+
+    const minDim = Math.min(w, h);
+    if (wm.position === 'tiled') {
+      const size = Math.max(14, Math.round(minDim * 0.026));
+      ctx.font = `700 ${size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+      const measured = ctx.measureText(label).width;
+      const stepX = Math.max(measured + size * 3, w * 0.45);
+      const stepY = Math.max(size * 5.5, h * 0.22);
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(-35 * Math.PI / 180);
+      const span = Math.hypot(w, h);
+      let row = 0;
+      for (let y = -span / 2; y <= span / 2; y += stepY) {
+        const offset = (row % 2) ? stepX * 0.5 : 0;
+        for (let x = -span / 2 - stepX; x <= span / 2 + stepX; x += stepX) {
+          drawText(x + offset, y, size, stepX * 0.9);
+        }
+        row++;
+      }
+    } else if (wm.position === 'top') {
+      const size = Math.max(14, Math.round(minDim * 0.028));
+      drawText(w / 2, size * 1.9, size, w * 0.88);
+    } else if (wm.position === 'bottom') {
+      const size = Math.max(14, Math.round(minDim * 0.028));
+      drawText(w / 2, h - size * 1.9, size, w * 0.88);
+    } else if (wm.position === 'center') {
+      const size = Math.max(18, Math.round(minDim * 0.045));
+      drawText(w / 2, h / 2, size, w * 0.88);
+    } else {
+      // Diagonal across center
+      const size = Math.max(18, Math.round(minDim * 0.045));
+      const angle = -Math.atan2(h, w);
+      const diag = Math.hypot(w, h) * 0.82;
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate(angle);
+      drawText(0, 0, size, diag);
+    }
+    ctx.restore();
+  }
+
+  function registerPageClass(wPt, hPt) {
+    const w = Math.round(wPt * 100) / 100;
+    const h = Math.round(hPt * 100) / 100;
+    const key = w + 'x' + h;
+    if (pageSizes.has(key)) return pageSizes.get(key);
+
+    if (!pageStyleEl) {
+      pageStyleEl = document.createElement('style');
+      document.head.appendChild(pageStyleEl);
+    }
+    const cls = 'ps' + pageSizes.size;
+    pageSizes.set(key, cls);
+
+    let css = '';
+    if (pageSizes.size === 1) {
+      css += `@page{size:${w}pt ${h}pt;margin:0}`;
+    }
+    css += `@page ${cls}{size:${w}pt ${h}pt;margin:0}.pg.${cls}{page:${cls};width:${w}pt;height:${Math.max(1, h - 0.5)}pt}`;
+    pageStyleEl.textContent += css;
+    return cls;
+  }
+
   async function prepare() {
-    const res = await fetch('/api/f/' + id, { headers: { 'X-Viewer': '1' }, cache: 'no-store' });
-    if (!res.ok) return expire();
-    startTimer(Number(res.headers.get('X-Expires-In')) || 0);
+    // Atomically claim the single print session for this link.
+    const sessRes = await fetch('/api/session/' + id, { method: 'POST', cache: 'no-store' });
+    if (!sessRes.ok) return expire();
+    const sess = await sessRes.json();
+    sessionToken = sess.sessionToken;
+    startTimer(Number(sess.expiresIn) || 0, Number(sess.totalTtl) || 120000);
 
-    const data = new Uint8Array(await res.arrayBuffer());
+    const fileCount = Number(sess.fileCount) || 1;
+    const wm = sess.watermark || { enabled: false };
+    const wmLabel = buildWatermarkLabel(wm);
+    if (fileCount > 1) $('ttl').textContent = 'Preparing ' + fileCount + ' PDFs';
+
     pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + 'build/pdf.worker.min.js';
-    const pdf = await pdfjsLib.getDocument({
-      data,
-      cMapUrl: CDN + 'cmaps/',
-      cMapPacked: true,
-      standardFontDataUrl: CDN + 'standard_fonts/',
-    }).promise;
 
-    for (let n = 1; n <= pdf.numPages; n++) {
+    for (let fIdx = 0; fIdx < fileCount; fIdx++) {
       if (dead) return;
-      lbl.textContent = 'Preparing… ' + n + '/' + pdf.numPages;
-      $('pb').style.width = ((n - 1) / pdf.numPages * 100) + '%';
+      const res = await fetch('/api/f/' + id + '/' + fIdx, {
+        headers: { 'X-Session-Token': sessionToken },
+        cache: 'no-store',
+      });
+      if (!res.ok) return expire();
 
-      const page = await pdf.getPage(n);
-      const base = page.getViewport({ scale: 1 });                  // size in points
-      const scale = Math.min(2.5, 3000 / Math.max(base.width, base.height));
-      const vp = page.getViewport({ scale });
+      const data = new Uint8Array(await res.arrayBuffer());
+      const pdf = await pdfjsLib.getDocument({
+        data,
+        cMapUrl: CDN + 'cmaps/',
+        cMapPacked: true,
+        standardFontDataUrl: CDN + 'standard_fonts/',
+      }).promise;
 
-      if (n === 1) {                                                // paper size = first page
-        const style = document.createElement('style');
-        style.textContent =
-          '@page{size:' + base.width + 'pt ' + base.height + 'pt;margin:0}' +
-          '.pg{width:' + base.width + 'pt;height:' + (base.height - 1) + 'pt}';
-        document.head.appendChild(style);
+      for (let n = 1; n <= pdf.numPages; n++) {
+        if (dead) { try { data.fill(0); } catch {} await pdf.destroy(); return; }
+        const fileProgress = fIdx / fileCount;
+        const pageProgress = (n - 1) / pdf.numPages / fileCount;
+        $('pb').style.width = ((fileProgress + pageProgress) * 100) + '%';
+        lbl.textContent = fileCount > 1
+          ? `Preparing ${fIdx + 1}/${fileCount} · p${n}/${pdf.numPages}`
+          : `Preparing… ${n}/${pdf.numPages}`;
+
+        const page = await pdf.getPage(n);
+        const base = page.getViewport({ scale: 1 });
+        const scale = Math.min(2.8, 3300 / Math.max(base.width, base.height));
+        const vp = page.getViewport({ scale });
+        const sizeCls = registerPageClass(base.width, base.height);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(vp.width);
+        canvas.height = Math.ceil(vp.height);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: vp }).promise;
+
+        drawWatermark(ctx, canvas.width, canvas.height, wm, wmLabel);
+
+        const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.94));
+        canvas.width = canvas.height = 0;
+        page.cleanup();
+        if (!blob) throw new Error('render failed');
+
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        if (dead) { URL.revokeObjectURL(url); try { data.fill(0); } catch {} await pdf.destroy(); return; }
+
+        urls.push(url);
+        const box = document.createElement('div');
+        box.className = 'pg ' + sizeCls;
+        box.appendChild(img);
+        sheet.appendChild(box);
       }
 
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.ceil(vp.width);
-      canvas.height = Math.ceil(vp.height);
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      await page.render({ canvasContext: ctx, viewport: vp }).promise;
-
-      const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.92));
-      canvas.width = canvas.height = 0;
-      if (!blob) throw new Error('render failed');
-
-      const url = URL.createObjectURL(blob);
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      if (dead) { URL.revokeObjectURL(url); return; }
-
-      urls.push(url);
-      const box = document.createElement('div');
-      box.className = 'pg';
-      box.appendChild(img);
-      sheet.appendChild(box);
-      page.cleanup();
+      try { data.fill(0); } catch {}
+      await pdf.destroy();
     }
 
     if (dead) return;
     $('prep').hidden = true;
     $('ttl').textContent = 'Ready to print';
-    $('sub').textContent = 'Press Print. This link works only once.';
-    lbl.textContent = 'Print';
+    $('sub').textContent = fileCount > 1
+      ? `All ${fileCount} PDFs ready. This link works only once.`
+      : 'Press Print. This link works only once.';
+    lbl.textContent = fileCount > 1 ? `Print (${fileCount} PDFs)` : 'Print';
     btn.disabled = false;
   }
 
   btn.onclick = async () => {
+    if (dead || !sessionToken) return expire();
     btn.disabled = true;
     lbl.textContent = 'Opening…';
     msg.textContent = ''; msg.className = 'msg';
 
-    // Tell the server first. Only one request can ever succeed per link.
     let res;
     try {
-      res = await fetch('/api/use/' + id, { method: 'POST', cache: 'no-store' });
+      res = await fetch('/api/use/' + id, {
+        method: 'POST',
+        headers: { 'X-Session-Token': sessionToken },
+        cache: 'no-store',
+      });
     } catch {
       btn.disabled = false;
       lbl.textContent = 'Print';
@@ -197,13 +328,41 @@ body.printing #sheet{display:block}
 
     printing = true;
     document.body.classList.add('printing');
-    window.addEventListener('afterprint', () => { printing = false; expire(); }, { once: true });
+
+    const finishPrint = () => {
+      if (dead) return;
+      printing = false;
+      expire();
+    };
+    window.addEventListener('afterprint', finishPrint, { once: true });
+
+    if (window.matchMedia) {
+      const mql = window.matchMedia('print');
+      let enteredPrint = false;
+      const onMedia = (ev) => {
+        if (ev.matches) enteredPrint = true;
+        else if (enteredPrint) {
+          mql.removeEventListener('change', onMedia);
+          finishPrint();
+        }
+      };
+      mql.addEventListener('change', onMedia);
+    }
+
     setTimeout(() => window.print(), 50);
   };
 
-  prepare().catch(() => {
-    if (!dead) { msg.textContent = 'Could not load this file.'; msg.className = 'msg err'; }
-  });
+  const boot = () => {
+    prepare().catch(() => {
+      if (!dead) { msg.textContent = 'Could not load this file.'; msg.className = 'msg err'; }
+    });
+  };
+
+  if (document.prerendering) {
+    document.addEventListener('prerenderingchange', boot, { once: true });
+  } else {
+    boot();
+  }
 })();
 </script>
 </body></html>

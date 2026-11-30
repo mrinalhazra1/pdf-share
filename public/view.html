@@ -1,41 +1,80 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#312e81">
 <title>Print</title>
-<style>
-  :root{--bg:#fff;--fg:#111;--muted:#666;--btn:#111;--btn-fg:#fff}
-  @media (prefers-color-scheme:dark){
-    :root{--bg:#111;--fg:#eee;--muted:#999;--btn:#eee;--btn-fg:#111}
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0}
-  body{min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-  main{display:grid;gap:12px;justify-items:center;text-align:center;padding:16px}
-  h1{font-size:22px;margin:0}
-  button{font:inherit;font-size:18px;padding:14px 44px;border-radius:6px;border:1px solid var(--btn);background:var(--btn);color:var(--btn-fg);cursor:pointer}
-  button:disabled{opacity:.5;cursor:default}
-  p{margin:0;min-height:1.5em;color:var(--muted);font-size:14px}
-
-  /* The rendered pages stay hidden on screen. They are only shown while the
-     Print button's own print job runs, so Ctrl+P on this page prints nothing. */
-  #sheet{display:none}
-  @media print{
-    body.printing{display:block;min-height:0;background:#fff}
-    body.printing main{display:none}
-    body.printing #sheet{display:block}
-    .pg{overflow:hidden;break-after:page;page-break-after:always}
-    .pg:last-child{break-after:auto;page-break-after:auto}
-    .pg img{display:block;width:100%;height:auto}
-  }
-</style>
-</head>
-<body>
-<main>
-  <button id="print" disabled>Preparing…</button>
-  <p id="msg" role="status"></p>
+<style>*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px;color:#fff;background:#0b1030;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(125deg,#1e3a8a,#5b21b6,#0e7490,#3730a3);background-size:320% 320%;animation:flow 18s ease-in-out infinite}
+.bg i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;animation:drift 24s ease-in-out infinite alternate}
+.bg i:nth-child(1){left:-12vmax;top:-14vmax;background:radial-gradient(circle,#22d3ee80,#0000 66%)}
+.bg i:nth-child(2){right:-14vmax;top:10vmax;background:radial-gradient(circle,#a78bfa88,#0000 66%);animation-delay:-9s;animation-direction:alternate-reverse}
+.bg i:nth-child(3){left:15vmax;bottom:-22vmax;background:radial-gradient(circle,#3b82f68c,#0000 66%);animation-delay:-15s}
+@keyframes flow{50%{background-position:100% 50%}}
+@keyframes drift{to{transform:translate3d(8vmax,6vmax,0) scale(1.18)}}
+.card{width:min(100%,440px);padding:clamp(20px,5vw,32px);border-radius:28px;border:1px solid #ffffff4d;background:linear-gradient(150deg,#ffffff38,#ffffff12),#0c103866;-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:0 30px 70px -20px #060828a6,inset 0 1px 0 #ffffff40;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.view{display:grid;gap:16px;animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+h1{margin:0;font-size:clamp(24px,6vw,29px);line-height:1.15;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#c7d2fe 55%,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:0;font-size:20px;text-align:center}
+.sub{margin:4px 0 0;color:#ffffffc7;font-size:15px}
+.msg{min-height:1.4em;margin:0;text-align:center;font-size:14px;color:#ffffffc7}.msg.err{color:#fecaca}
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:15px 20px;font:inherit;font-weight:650;font-size:17px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0891b2,#4f46e5 52%,#7c3aed) 0 0/200% 100%;box-shadow:0 12px 28px -10px #6366f1cc;transition:transform .2s,box-shadow .25s,background-position .5s}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 30%,#ffffff59 50%,#0000 70%);transform:translateX(-120%);transition:transform .7s}
+.btn svg{width:22px;height:22px;flex:none}
+@media(hover:hover){.btn:hover:not(:disabled){background-position:100% 0;transform:translateY(-2px);box-shadow:0 18px 34px -10px #7c3aedd9}.btn:hover::after{transform:translateX(120%)}}
+.btn:active:not(:disabled){transform:scale(.97)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.ghost{background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff4d}
+:focus-visible{outline:3px solid #a5f3fc;outline-offset:3px}
+.head{display:flex;align-items:center;gap:14px}
+.logo{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#0891b2,#4f46e5 52%,#7c3aed);box-shadow:0 10px 24px -8px #6366f1e6,inset 0 1px 0 #ffffff66;animation:float 4s ease-in-out infinite}
+.logo svg{width:30px;height:30px}
+@keyframes float{50%{transform:translateY(-4px)}}
+.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.paper{animation:feed 2s ease-in-out infinite}@keyframes feed{50%{transform:translateY(3px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.gone{justify-items:center;text-align:center;padding:6px 0}
+.clock{position:relative;width:104px;height:104px;animation:float 3.5s ease-in-out infinite}
+.clock>svg{width:100%;height:100%}
+.hm,.hh{transform-origin:48px 48px;animation:spin 6s linear infinite}.hh{animation-duration:72s}
+.clock .x{position:absolute;right:-4px;bottom:-2px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f472b6,#fb923c);box-shadow:0 8px 18px -6px #f472b6e6;animation:pop .6s cubic-bezier(.2,1.6,.4,1) .3s both}
+.clock .x svg{width:18px;height:18px;stroke-width:3}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.timer{position:relative;width:148px;height:148px;margin:0 auto}
+.timer>svg{width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:9;stroke-linecap:round}
+.tr{stroke:#ffffff24}.rg{stroke:url(#gt);stroke-dasharray:352;transition:stroke-dashoffset .3s linear}
+.timer.low{animation:beat 1s ease-in-out infinite}.timer.low .rg{stroke:url(#gw)}@keyframes beat{50%{transform:scale(1.04)}}
+.timer div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.timer b{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.timer small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#ffffffb3}
+.bar{height:6px;border-radius:9px;background:#ffffff26;overflow:hidden}
+.bar i{display:block;width:0;height:100%;border-radius:9px;background:linear-gradient(90deg,#22d3ee,#818cf8,#c084fc);transition:width .3s}
+#sheet{display:none}
+@media print{
+body.printing{display:block;min-height:0;padding:0;background:#fff}
+body.printing>*:not(#sheet){display:none!important}
+body.printing #sheet{display:block}
+.pg{overflow:hidden;break-after:page;page-break-after:always}
+.pg:last-child{break-after:auto;page-break-after:auto}
+.pg img{display:block;width:100%;height:auto}
+}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#818cf8"/><stop offset="1" stop-color="#c084fc"/></linearGradient><linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#fb923c"/></linearGradient></defs></svg>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="card">
+<section id="live" class="view">
+<header class="head"><div class="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect class="paper" x="6" y="14" width="12" height="8"/></svg></div><div><h1 id="ttl">Preparing your PDF</h1><p class="sub" id="sub">Getting the pages ready for print…</p></div></header>
+<div id="timer" class="timer" hidden><svg viewBox="0 0 128 128"><circle class="tr" cx="64" cy="64" r="56"/><circle id="rg" class="rg" cx="64" cy="64" r="56"/></svg><div><b id="tt">2:00</b><small>left</small></div></div>
+<div id="prep" class="bar"><i id="pb"></i></div>
+<button class="btn" id="print" disabled><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect class="paper" x="6" y="14" width="12" height="8"/></svg><span id="lbl">Preparing…</span></button>
+<p id="msg" class="msg" role="status"></p>
+</section>
+<section id="gone" class="view gone" hidden><div class="clock"><svg viewBox="0 0 96 96" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><circle cx="48" cy="48" r="38"/><path class="hm" d="M48 24v24"/><path class="hh" d="M48 48l13 8"/></svg><span class="x"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div>
+<h1>Access Expired</h1>
+<p class="sub">This link has expired or has already been used. Please ask the sender for a new one.</p></section>
 </main>
 <div id="sheet"></div>
 
@@ -43,34 +82,40 @@
 <script>
 (() => {
   const CDN = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/';
+  const $ = (i) => document.getElementById(i);
   const id = location.pathname.split('/').pop();
-  const btn = document.getElementById('print');
-  const msg = document.getElementById('msg');
-  const sheet = document.getElementById('sheet');
-  let urls = [];
-  let timer;
-  let dead = false;
-  let printing = false;
+  const btn = $('print'), lbl = $('lbl'), msg = $('msg'), sheet = $('sheet'), tm = $('timer');
+  let urls = [], timer, ticker, dead = false, printing = false;
 
-  // Wipe everything from the page and show the expired message.
+  // Wipe everything from the page and show the expired screen.
   function expire() {
     dead = true;
-    clearTimeout(timer);
-    urls.forEach((u) => URL.revokeObjectURL(u));
-    urls = [];
+    clearTimeout(timer); clearInterval(ticker);
+    urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
     sheet.innerHTML = '';
     document.body.classList.remove('printing');
-    document.querySelector('main').innerHTML = '<h1>Access Expired</h1>';
+    $('live').hidden = true; $('gone').hidden = false;
     document.title = 'Access Expired';
+  }
+
+  // Expire this page at the same moment as the server, and draw the countdown ring.
+  function startTimer(left) {
+    const end = Date.now() + left, total = Math.max(120000, left);
+    timer = setTimeout(() => { if (!printing) expire(); }, left);
+    const paint = () => {
+      const r = Math.max(0, end - Date.now()), s = Math.ceil(r / 1000);
+      $('rg').style.strokeDashoffset = (352 * (1 - r / total)).toFixed(1);
+      $('tt').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      tm.classList.toggle('low', r < 20000);
+    };
+    tm.hidden = false; paint(); ticker = setInterval(paint, 250);
   }
 
   // Download the PDF and turn each page into an image used only for printing.
   async function prepare() {
     const res = await fetch('/api/f/' + id, { headers: { 'X-Viewer': '1' }, cache: 'no-store' });
     if (!res.ok) return expire();
-
-    // Expire this page at the same moment as the server does.
-    timer = setTimeout(() => { if (!printing) expire(); }, Number(res.headers.get('X-Expires-In')) || 0);
+    startTimer(Number(res.headers.get('X-Expires-In')) || 0);
 
     const data = new Uint8Array(await res.arrayBuffer());
     pdfjsLib.GlobalWorkerOptions.workerSrc = CDN + 'build/pdf.worker.min.js';
@@ -83,7 +128,8 @@
 
     for (let n = 1; n <= pdf.numPages; n++) {
       if (dead) return;
-      btn.textContent = 'Preparing… ' + n + '/' + pdf.numPages;
+      lbl.textContent = 'Preparing… ' + n + '/' + pdf.numPages;
+      $('pb').style.width = ((n - 1) / pdf.numPages * 100) + '%';
 
       const page = await pdf.getPage(n);
       const base = page.getViewport({ scale: 1 });                  // size in points
@@ -125,13 +171,17 @@
     }
 
     if (dead) return;
-    btn.textContent = 'Print';
+    $('prep').hidden = true;
+    $('ttl').textContent = 'Ready to print';
+    $('sub').textContent = 'Press Print. This link works only once.';
+    lbl.textContent = 'Print';
     btn.disabled = false;
   }
 
   btn.onclick = async () => {
     btn.disabled = true;
-    msg.textContent = '';
+    lbl.textContent = 'Opening…';
+    msg.textContent = ''; msg.className = 'msg';
 
     // Tell the server first. Only one request can ever succeed per link.
     let res;
@@ -139,7 +189,8 @@
       res = await fetch('/api/use/' + id, { method: 'POST', cache: 'no-store' });
     } catch {
       btn.disabled = false;
-      msg.textContent = 'Network error. Try again.';
+      lbl.textContent = 'Print';
+      msg.textContent = 'Network error. Try again.'; msg.className = 'msg err';
       return;
     }
     if (!res.ok) return expire();
@@ -151,9 +202,8 @@
   };
 
   prepare().catch(() => {
-    if (!dead) msg.textContent = 'Could not load this file.';
+    if (!dead) { msg.textContent = 'Could not load this file.'; msg.className = 'msg err'; }
   });
 })();
 </script>
-</body>
-</html>
+</body></html>

@@ -1,96 +1,232 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#312e81">
 <title>Share a PDF</title>
-<style>
-  :root{--bg:#fff;--fg:#111;--muted:#666;--line:#c8c8c8;--btn:#111;--btn-fg:#fff}
-  @media (prefers-color-scheme:dark){
-    :root{--bg:#111;--fg:#eee;--muted:#999;--line:#444;--btn:#eee;--btn-fg:#111}
-  }
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-  main{width:min(92vw,420px);display:grid;gap:12px}
-  h1{font-size:22px;margin:0 0 4px}
-  input,button{width:100%;font:inherit;color:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:transparent}
-  button{background:var(--btn);color:var(--btn-fg);border-color:var(--btn);cursor:pointer}
-  button:disabled{opacity:.5;cursor:default}
-  p{margin:0;min-height:1.5em;color:var(--muted);font-size:14px}
-  #out{display:grid;gap:12px}
-  [hidden]{display:none!important}
-</style>
-</head>
-<body>
-<main>
-  <h1>Share a PDF</h1>
-  <input id="file" type="file" accept="application/pdf,.pdf" aria-label="PDF file">
-  <input id="pass" type="password" placeholder="Passcode" aria-label="Passcode" autocomplete="off" hidden>
-  <button id="go">Create link</button>
-  <p id="msg" role="status"></p>
-  <div id="out" hidden>
-    <input id="link" readonly aria-label="Share link">
-    <button id="copy">Copy link</button>
-  </div>
+<style>*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px;color:#fff;background:#0b1030;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(125deg,#1e3a8a,#5b21b6,#0e7490,#3730a3);background-size:320% 320%;animation:flow 18s ease-in-out infinite}
+.bg i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;animation:drift 24s ease-in-out infinite alternate}
+.bg i:nth-child(1){left:-12vmax;top:-14vmax;background:radial-gradient(circle,#22d3ee80,#0000 66%)}
+.bg i:nth-child(2){right:-14vmax;top:10vmax;background:radial-gradient(circle,#a78bfa88,#0000 66%);animation-delay:-9s;animation-direction:alternate-reverse}
+.bg i:nth-child(3){left:15vmax;bottom:-22vmax;background:radial-gradient(circle,#3b82f68c,#0000 66%);animation-delay:-15s}
+@keyframes flow{50%{background-position:100% 50%}}
+@keyframes drift{to{transform:translate3d(8vmax,6vmax,0) scale(1.18)}}
+.card{width:min(100%,440px);padding:clamp(20px,5vw,32px);border-radius:28px;border:1px solid #ffffff4d;background:linear-gradient(150deg,#ffffff38,#ffffff12),#0c103866;-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:0 30px 70px -20px #060828a6,inset 0 1px 0 #ffffff40;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.view{display:grid;gap:16px;animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+h1{margin:0;font-size:clamp(24px,6vw,29px);line-height:1.15;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#c7d2fe 55%,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:0;font-size:20px;text-align:center}
+.sub{margin:4px 0 0;color:#ffffffc7;font-size:15px}
+.msg{min-height:1.4em;margin:0;text-align:center;font-size:14px;color:#ffffffc7}.msg.err{color:#fecaca}
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:15px 20px;font:inherit;font-weight:650;font-size:17px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0891b2,#4f46e5 52%,#7c3aed) 0 0/200% 100%;box-shadow:0 12px 28px -10px #6366f1cc;transition:transform .2s,box-shadow .25s,background-position .5s}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 30%,#ffffff59 50%,#0000 70%);transform:translateX(-120%);transition:transform .7s}
+.btn svg{width:22px;height:22px;flex:none}
+@media(hover:hover){.btn:hover:not(:disabled){background-position:100% 0;transform:translateY(-2px);box-shadow:0 18px 34px -10px #7c3aedd9}.btn:hover::after{transform:translateX(120%)}}
+.btn:active:not(:disabled){transform:scale(.97)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.ghost{background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff4d}
+:focus-visible{outline:3px solid #a5f3fc;outline-offset:3px}
+.head{display:flex;align-items:center;gap:14px}
+.logo{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#0891b2,#4f46e5 52%,#7c3aed);box-shadow:0 10px 24px -8px #6366f1e6,inset 0 1px 0 #ffffff66;animation:float 4s ease-in-out infinite}
+.logo svg{width:30px;height:30px}
+@keyframes float{50%{transform:translateY(-4px)}}
+.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.paper{animation:feed 2s ease-in-out infinite}@keyframes feed{50%{transform:translateY(3px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.gone{justify-items:center;text-align:center;padding:6px 0}
+.clock{position:relative;width:104px;height:104px;animation:float 3.5s ease-in-out infinite}
+.clock>svg{width:100%;height:100%}
+.hm,.hh{transform-origin:48px 48px;animation:spin 6s linear infinite}.hh{animation-duration:72s}
+.clock .x{position:absolute;right:-4px;bottom:-2px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f472b6,#fb923c);box-shadow:0 8px 18px -6px #f472b6e6;animation:pop .6s cubic-bezier(.2,1.6,.4,1) .3s both}
+.clock .x svg{width:18px;height:18px;stroke-width:3}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.drop{display:grid;place-items:center;min-height:170px;padding:20px 14px;text-align:center;border-radius:22px;cursor:pointer;border:2px dashed #ffffff6b;background:#ffffff12;transition:.25s}
+.drop:hover,.drop.over{border-color:#67e8f9;background:#67e8f924}.drop.over{transform:scale(1.02)}.drop.over *{pointer-events:none}
+.drop.has{border-style:solid;border-color:#67e8f9b3}
+.empty{display:grid;justify-items:center;gap:6px}
+.up{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#0891b2,#4f46e5 52%,#7c3aed);box-shadow:0 10px 26px -8px #6366f1e6}
+.up svg{width:30px;height:30px}.arrow{animation:bob 1.5s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.hint{font-size:14px;color:#ffffffb3}
+.link{font:inherit;color:#a5f3fc;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+.file{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.file>svg{width:42px;height:42px;flex:none}.file div{flex:1;min-width:0;display:grid}
+.file b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file small{color:#ffffffb3}
+.rm{flex:none;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:#ffffff26;color:#fff;cursor:pointer}.rm svg{width:16px;height:16px}
+.field{display:flex;align-items:center;border-radius:16px;border:1px solid #ffffff4d;background:#ffffff1a;transition:.25s}
+.field:focus-within{border-color:#67e8f9;box-shadow:0 0 0 4px #67e8f938}
+.field>svg{flex:none;width:20px;height:20px;margin:0 6px 0 14px;color:#ffffffc7}
+.field input{flex:1;min-width:0;border:0;background:none;color:#fff;font:inherit;padding:14px 4px;outline:0}
+.field input::placeholder{color:#ffffff99}.field input::-ms-reveal{display:none}
+.field input:-webkit-autofill{-webkit-text-fill-color:#fff;transition:background-color 9999s}
+#link{font:14px ui-monospace,SFMono-Regular,Consolas,monospace}
+.eye{flex:none;display:grid;place-items:center;width:46px;height:46px;border:0;background:none;color:#ffffffc7;cursor:pointer}.eye svg{width:20px;height:20px}
+.off,.vis .on{display:none}.vis .off{display:block}
+.sh{transform-origin:17px 11px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}.vis .sh{transform:rotate(-26deg)}
+.perks{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 0;padding:0;list-style:none}
+.perks li{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:#ffffff1a;font-size:13px;color:#ffffffd9}
+.perks svg{width:15px;height:15px}.perks .sh{animation:lift 3s ease-in-out infinite}@keyframes lift{50%{transform:rotate(-26deg)}}
+.hd{transform-origin:12px 12px;animation:spin 6s linear infinite}
+@keyframes shake{20%,60%{translate:-7px 0}40%,80%{translate:7px 0}}#shk.sk{animation:shake .4s}
+.load{justify-items:center;text-align:center}
+.spin{position:relative;display:grid;place-items:center;width:108px;height:108px}
+.spin>svg:first-child{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:6;stroke-linecap:round;animation:spin 1.1s linear infinite}
+.tr{stroke:#ffffff26}.arc{stroke:url(#ga);stroke-dasharray:90 300}
+.spin .doc{width:44px;height:44px;animation:float 1.8s ease-in-out infinite}
+.bar{width:100%;height:6px;border-radius:9px;background:#ffffff26;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#22d3ee,#818cf8,#c084fc);transform-origin:left;transition:transform .25s linear}
+.ind i{width:40%;animation:slide 1.2s ease-in-out infinite}@keyframes slide{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+.dots i{display:inline-block;width:4px;height:4px;margin-left:3px;border-radius:50%;background:currentColor;animation:blink 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes blink{50%{opacity:.2}}
+.okb{position:relative;width:84px;height:84px;margin:0 auto;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+.okb svg{width:100%;height:100%;fill:none;stroke:#fff;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.okb circle{stroke:#5eead4;stroke-dasharray:151;stroke-dashoffset:151;transform:rotate(-90deg);transform-origin:26px 26px;animation:draw .7s ease .1s forwards}
+.okb path,.i-ck path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .45s ease .6s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.okb::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #5eead4;animation:ping 1.4s ease-out .5s 2 both}
+@keyframes ping{0%{opacity:0;transform:scale(.9)}15%{opacity:.8}100%{opacity:0;transform:scale(1.7)}}
+.okb i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:2px;opacity:0;background:#22d3ee;animation:burst .9s ease-out .65s forwards}
+.okb i:nth-of-type(3n){background:#c084fc}.okb i:nth-of-type(3n+1){background:#818cf8}
+@keyframes burst{0%{opacity:1;transform:rotate(var(--a)) translateY(-32px)}100%{opacity:0;transform:rotate(var(--a)) translateY(-70px) scale(.4)}}
+.i-ck{display:none}.i-ck path{stroke-dasharray:24;stroke-dashoffset:24;animation-delay:0s;animation-duration:.35s}
+.btn.ok{background:linear-gradient(135deg,#059669,#0891b2);animation:tap .35s}.ok .i-cp{display:none}.ok .i-ck{display:block}
+@keyframes tap{50%{transform:scale(1.04)}}
+.ex{display:grid;gap:8px;text-align:center;font-size:14px;color:#ffffffc7}.ex p{margin:0}.low .bar i{background:linear-gradient(90deg,#f472b6,#fb923c)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="ga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#c084fc"/></linearGradient><symbol id="pdf" viewBox="0 0 48 48"><path d="M11 3h19l11 11v29a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="#fff"/><path d="M30 3v9a2 2 0 0 0 2 2h9z" fill="#c7d2fe"/><rect x="5" y="24" width="30" height="13" rx="3.5" fill="#6366f1"/><text x="20" y="34" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-size="10" font-weight="800" fill="#fff">PDF</text></symbol></defs></svg>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+<main class="card">
+<header class="head"><div class="logo"><svg><use href="#pdf"/></svg></div><div><h1>Share a PDF</h1><p class="sub">Drop a file, get a one-time print link.</p></div></header>
+<div id="shk" style="margin-top:20px">
+
+<section id="vForm" class="view">
+<div id="drop" class="drop">
+<div id="emp" class="empty"><div class="up"><svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><g class="arrow"><path d="M17 8l-5-5-5 5M12 3v12"/></g></svg></div><strong>Drop your PDF here</strong><span class="hint">or <button type="button" id="br" class="link">browse files</button> · max <span id="mx"></span> MB</span></div>
+<div id="fl" class="file" hidden><svg viewBox="0 0 48 48"><use href="#pdf"/></svg><div><b id="fn"></b><small id="fs"></small></div><button type="button" id="rm" class="rm" aria-label="Remove file"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+</div>
+<input id="file" type="file" accept="application/pdf,.pdf" hidden>
+<div id="pw" class="field" hidden><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path class="sh" d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><input id="pass" type="password" placeholder="Passcode" aria-label="Passcode" autocomplete="off"><button type="button" id="eye" class="eye" aria-label="Show passcode"><svg class="ic on" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ic off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M1 1l22 22"/></svg></button></div>
+<button class="btn" id="go"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Create link</button>
+<p id="msg" class="msg" role="alert"></p>
+</section>
+
+<section id="vLoad" class="view load" hidden>
+<div class="spin"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44"/></svg><svg class="doc" viewBox="0 0 48 48"><use href="#pdf"/></svg></div>
+<h2>Uploading your PDF</h2>
+<p class="sub" style="margin:0">Creating your secure link<span class="dots"><i></i><i></i><i></i></span></p>
+<div class="bar ind"><i></i></div>
+</section>
+
+<section id="vDone" class="view" hidden>
+<div id="live" class="view">
+<div class="okb"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg><i style="--a:0deg"></i><i style="--a:45deg"></i><i style="--a:90deg"></i><i style="--a:135deg"></i><i style="--a:180deg"></i><i style="--a:225deg"></i><i style="--a:270deg"></i><i style="--a:315deg"></i></div>
+<h2>Your link is ready</h2>
+<div class="field"><svg class="ic" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><input id="link" readonly aria-label="Share link"></div>
+<button class="btn" id="copy"><svg class="ic i-cp" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ic i-ck" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span id="ct">Copy link</span></button>
+<div id="ex" class="ex"><div class="bar"><i id="bar"></i></div><p>Expires in <b id="left">2:00</b></p></div>
+</div>
+<div id="dead" class="view gone" hidden><div class="clock"><svg viewBox="0 0 96 96" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><circle cx="48" cy="48" r="38"/><path class="hm" d="M48 24v24"/><path class="hh" d="M48 48l13 8"/></svg><span class="x"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div>
+<h1>Access Expired</h1>
+<p class="sub">This link has expired or has already been used. Please ask the sender for a new one.</p></div>
+<button class="btn ghost" id="again"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Share another PDF</button>
+</section>
+
+</div>
+<ul class="perks"><li><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path class="sh" d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Private</li><li><svg class="ic" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect class="paper" x="6" y="14" width="12" height="8"/></svg>Prints once</li><li><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path class="hd" d="M12 6v6l4 2"/></svg>Auto-expires</li></ul>
 </main>
 <script>
-  const NEED_PASS = {{NEED_PASS}};
-  const MAX_MB = {{MAX_MB}};
-  const $ = (id) => document.getElementById(id);
-  let tick;
+const NEED_PASS = {{NEED_PASS}};
+const MAX_MB = {{MAX_MB}};
+const $ = (i) => document.getElementById(i);
+const show = (v) => ['vForm', 'vLoad', 'vDone'].forEach((x) => { $(x).hidden = x !== v; });
+let chosen = null, tick, copyT;
 
-  $('pass').hidden = !NEED_PASS;
+$('mx').textContent = MAX_MB;
+$('pw').hidden = !NEED_PASS;
 
-  $('go').onclick = async () => {
-    const file = $('file').files[0];
-    const msg = $('msg');
-    clearInterval(tick);
-    $('out').hidden = true;
+function say(t, err) { $('msg').textContent = t; $('msg').className = 'msg' + (err ? ' err' : ''); }
+function fail(t) {
+  say(t, true);
+  const s = $('shk'); s.classList.remove('sk'); void s.offsetWidth; s.classList.add('sk');
+}
+const fmt = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
 
-    if (!file) { msg.textContent = 'Choose a PDF first.'; return; }
-    if (file.size > MAX_MB * 1024 * 1024) { msg.textContent = 'The PDF must be under ' + MAX_MB + ' MB.'; return; }
+function setFile(f) {
+  if (!f) return;
+  if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return fail('Please choose a PDF file.');
+  if (f.size > MAX_MB * 1048576) return fail('The PDF must be under ' + MAX_MB + ' MB.');
+  chosen = f; say('');
+  $('fn').textContent = f.name; $('fs').textContent = fmt(f.size);
+  $('emp').hidden = true; $('fl').hidden = false; $('drop').classList.add('has');
+}
+function clearFile() {
+  chosen = null; $('file').value = '';
+  $('emp').hidden = false; $('fl').hidden = true; $('drop').classList.remove('has');
+}
 
-    $('go').disabled = true;
-    msg.textContent = 'Uploading…';
-    try {
-      const headers = { 'Content-Type': 'application/pdf' };
-      if (NEED_PASS) headers['X-Passcode'] = $('pass').value;
-      const res = await fetch('/api/upload', { method: 'POST', headers, body: file, cache: 'no-store' });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Upload failed.');
+const drop = $('drop');
+['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', (e) => setFile(e.dataTransfer.files[0]));
+drop.addEventListener('click', (e) => { if (!e.target.closest('button')) $('file').click(); });
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', (e) => e.preventDefault());
+$('br').onclick = () => $('file').click();
+$('file').onchange = () => setFile($('file').files[0]);
+$('rm').onclick = clearFile;
 
-      $('link').value = location.origin + '/v/' + data.id;
-      $('out').hidden = false;
+$('eye').onclick = () => {
+  const p = $('pass'), vis = p.type === 'password';
+  p.type = vis ? 'text' : 'password';
+  $('pw').classList.toggle('vis', vis);
+  $('eye').setAttribute('aria-label', vis ? 'Hide passcode' : 'Show passcode');
+};
+$('pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
 
-      const end = Date.now() + data.expiresIn * 1000;
-      const show = () => {
-        const s = Math.max(0, Math.round((end - Date.now()) / 1000));
-        if (!s) {
-          clearInterval(tick);
-          $('out').hidden = true;
-          msg.textContent = 'Link expired.';
-          return;
-        }
-        msg.textContent = 'Expires in ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-      };
-      show();
-      tick = setInterval(show, 1000);
-    } catch (err) {
-      msg.textContent = err.message || 'Upload failed.';
-    } finally {
-      $('go').disabled = false;
-    }
+$('go').onclick = async () => {
+  clearInterval(tick);
+  if (!chosen) return fail('Choose a PDF first.');
+  if (NEED_PASS && !$('pass').value) return fail('Enter your passcode.');
+  say(''); show('vLoad');
+  try {
+    const headers = { 'Content-Type': 'application/pdf' };
+    if (NEED_PASS) headers['X-Passcode'] = $('pass').value;
+    const res = await fetch('/api/upload', { method: 'POST', headers, body: chosen, cache: 'no-store' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Upload failed.');
+    done(data);
+  } catch (err) {
+    show('vForm');
+    fail(err.message === 'Failed to fetch' ? 'Network error. Try again.' : (err.message || 'Upload failed.'));
+  }
+};
+
+function done(d) {
+  $('link').value = location.origin + '/v/' + d.id;
+  $('live').hidden = false; $('dead').hidden = true; $('ex').classList.remove('low');
+  resetCopy(); show('vDone');
+  const total = d.expiresIn * 1000, end = Date.now() + total;
+  const paint = () => {
+    const r = Math.max(0, end - Date.now()), s = Math.ceil(r / 1000);
+    $('bar').style.transform = 'scaleX(' + (r / total) + ')';
+    $('left').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    $('ex').classList.toggle('low', r < 20000);
+    if (!r) { clearInterval(tick); $('live').hidden = true; $('dead').hidden = false; $('dead').querySelector('h1').textContent = 'Link expired'; }
   };
+  paint(); tick = setInterval(paint, 250);
+}
 
-  $('copy').onclick = async () => {
-    const box = $('link');
-    box.select();
-    try { await navigator.clipboard.writeText(box.value); }
-    catch { document.execCommand('copy'); }
-    $('copy').textContent = 'Copied';
-    setTimeout(() => { $('copy').textContent = 'Copy link'; }, 1500);
-  };
+function resetCopy() { $('copy').classList.remove('ok'); $('ct').textContent = 'Copy link'; }
+$('copy').onclick = async () => {
+  const box = $('link'); box.select();
+  try { await navigator.clipboard.writeText(box.value); }
+  catch { try { document.execCommand('copy'); } catch {} }
+  const b = $('copy'); b.classList.remove('ok'); void b.offsetWidth; b.classList.add('ok');
+  $('ct').textContent = 'Copied!';
+  clearTimeout(copyT); copyT = setTimeout(resetCopy, 2000);
+};
+$('again').onclick = () => { clearInterval(tick); clearFile(); say(''); show('vForm'); };
 </script>
-</body>
-</html>
+</body></html>

@@ -34,13 +34,49 @@ const VIEW = readPage('view.html');
 const EXPIRED = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>Access Expired</title>
-<style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px system-ui,sans-serif;color:#111;background:#fff}
-h1{font-size:22px;margin:0}
-@media(prefers-color-scheme:dark){body{color:#eee;background:#111}}
-</style></head><body><h1>Access Expired</h1></body></html>`;
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#312e81">
+<title>Access Expired</title><style>*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:18px;color:#fff;background:#0b1030;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(125deg,#1e3a8a,#5b21b6,#0e7490,#3730a3);background-size:320% 320%;animation:flow 18s ease-in-out infinite}
+.bg i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;animation:drift 24s ease-in-out infinite alternate}
+.bg i:nth-child(1){left:-12vmax;top:-14vmax;background:radial-gradient(circle,#22d3ee80,#0000 66%)}
+.bg i:nth-child(2){right:-14vmax;top:10vmax;background:radial-gradient(circle,#a78bfa88,#0000 66%);animation-delay:-9s;animation-direction:alternate-reverse}
+.bg i:nth-child(3){left:15vmax;bottom:-22vmax;background:radial-gradient(circle,#3b82f68c,#0000 66%);animation-delay:-15s}
+@keyframes flow{50%{background-position:100% 50%}}
+@keyframes drift{to{transform:translate3d(8vmax,6vmax,0) scale(1.18)}}
+.card{width:min(100%,440px);padding:clamp(20px,5vw,32px);border-radius:28px;border:1px solid #ffffff4d;background:linear-gradient(150deg,#ffffff38,#ffffff12),#0c103866;-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:0 30px 70px -20px #060828a6,inset 0 1px 0 #ffffff40;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.view{display:grid;gap:16px;animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+h1{margin:0;font-size:clamp(24px,6vw,29px);line-height:1.15;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#c7d2fe 55%,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:0;font-size:20px;text-align:center}
+.sub{margin:4px 0 0;color:#ffffffc7;font-size:15px}
+.msg{min-height:1.4em;margin:0;text-align:center;font-size:14px;color:#ffffffc7}.msg.err{color:#fecaca}
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:15px 20px;font:inherit;font-weight:650;font-size:17px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0891b2,#4f46e5 52%,#7c3aed) 0 0/200% 100%;box-shadow:0 12px 28px -10px #6366f1cc;transition:transform .2s,box-shadow .25s,background-position .5s}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#0000 30%,#ffffff59 50%,#0000 70%);transform:translateX(-120%);transition:transform .7s}
+.btn svg{width:22px;height:22px;flex:none}
+@media(hover:hover){.btn:hover:not(:disabled){background-position:100% 0;transform:translateY(-2px);box-shadow:0 18px 34px -10px #7c3aedd9}.btn:hover::after{transform:translateX(120%)}}
+.btn:active:not(:disabled){transform:scale(.97)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.ghost{background:#ffffff1f;box-shadow:inset 0 0 0 1px #ffffff4d}
+:focus-visible{outline:3px solid #a5f3fc;outline-offset:3px}
+.head{display:flex;align-items:center;gap:14px}
+.logo{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,#0891b2,#4f46e5 52%,#7c3aed);box-shadow:0 10px 24px -8px #6366f1e6,inset 0 1px 0 #ffffff66;animation:float 4s ease-in-out infinite}
+.logo svg{width:30px;height:30px}
+@keyframes float{50%{transform:translateY(-4px)}}
+.ic{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.paper{animation:feed 2s ease-in-out infinite}@keyframes feed{50%{transform:translateY(3px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.gone{justify-items:center;text-align:center;padding:6px 0}
+.clock{position:relative;width:104px;height:104px;animation:float 3.5s ease-in-out infinite}
+.clock>svg{width:100%;height:100%}
+.hm,.hh{transform-origin:48px 48px;animation:spin 6s linear infinite}.hh{animation-duration:72s}
+.clock .x{position:absolute;right:-4px;bottom:-2px;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f472b6,#fb923c);box-shadow:0 8px 18px -6px #f472b6e6;animation:pop .6s cubic-bezier(.2,1.6,.4,1) .3s both}
+.clock .x svg{width:18px;height:18px;stroke-width:3}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}</style></head><body><div class="bg" aria-hidden="true"><i></i><i></i><i></i></div><main class="card"><section class="view gone"><div class="clock"><svg viewBox="0 0 96 96" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><circle cx="48" cy="48" r="38"/><path class="hm" d="M48 24v24"/><path class="hh" d="M48 48l13 8"/></svg><span class="x"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></span></div>
+<h1>Access Expired</h1>
+<p class="sub">This link has expired or has already been used. Please ask the sender for a new one.</p></section></main></body></html>`;
 
 // ---------- Link store ----------
 const links = new Map(); // id -> { buf, expires, timer }
